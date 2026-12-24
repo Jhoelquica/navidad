@@ -269,10 +269,11 @@ dialog::backdrop{background:rgba(9,15,33,.84)}
 .spotify{position:relative;height:152px;margin-inline:-10px;border-radius:12px;background:#efe2c6}
 .spotify::before{content:"Preparando la canción…";position:absolute;inset:0;display:grid;place-items:center;font-size:16px;font-weight:600}
 .spotify iframe{position:relative;display:block;width:100%;height:152px;border:0;border-radius:12px;color-scheme:light}
-@media (min-width:760px) and (max-height:800px){
-.con-foto .salida{width:min(880px,86vw)}
-.con-foto .carta{grid-template:auto 1fr/minmax(0,1.45fr) minmax(280px,1fr);column-gap:26px;padding:26px 28px 46px}
-.con-foto .ver-foto{grid-area:1/1/3;align-self:center;width:100%;margin:0}
+@media (min-width:760px) and (max-height:1000px){
+.con-foto .salida{width:min(920px,86vw)}
+.con-foto .carta{grid-template:auto 1fr/minmax(0,1.15fr) minmax(280px,1fr);column-gap:26px;padding:26px 28px 46px}
+.con-foto .ver-foto{grid-area:1/1/3;width:100%;min-height:300px;margin:0}
+.con-foto .ver-foto img{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto}
 .con-foto .dicho{display:grid;gap:14px;align-content:start;grid-column:2}
 .con-foto .carta h2{grid-column:2}
 .con-foto .spotify{margin:0}
@@ -280,6 +281,8 @@ dialog::backdrop{background:rgba(9,15,33,.84)}
 }
 @media (max-width:370px){.spotify,.ver-foto.corte{margin-inline:-16px}.ver-foto.corte{width:calc(100% + 32px)}}
 @media (max-width:345px){.con-foto .salida{width:96vw}}
+#mensaje{display:grid;gap:.6em}
+.con-foto #mensaje{font-size:17.5px;line-height:1.45}
 .carta #nota-spotify{margin-top:-4px;font-size:16px;font-weight:600;color:#7a2a22}
 #grande{z-index:2;margin-top:calc(-1.5em - 24px);transition:none;transform:none}
 #grande .cuerpo{font-size:.5em;inset:3em 0 0}
@@ -330,7 +333,7 @@ dialog::backdrop{background:rgba(9,15,33,.84)}
   ],
   "comun": {
     "que": "Un recuerdo para todos",
-    "mensaje": "Que el próximo año nos vuelva a juntar en la misma mesa.",
+    "mensaje": "Espero que este año hayan cumplido las metas que se propusieron. Y si alguna quedó pendiente, que el próximo sea el año de lograrla.\n\nSigan persiguiendo sus sueños. Que el 2027 les traiga salud y muchos motivos para celebrar.",
     "cancion": "All I Want for Christmas Is You",
     "spotify": "spotify:track:0bYg9bo50gSsH3LtXe2SQn",
     "alt": "Siete personas alrededor de la mesa de un restaurante, con un ramo de flores moradas al centro",
@@ -623,12 +626,13 @@ const abrir = g => {
   abierto = g; esperas.forEach(clearTimeout); esperas = []; sobre.classList.remove('abre', 'tiembla');
   const todos = g.id === '*', r = todos ? g : regalo(g), f = $('foto'), hay = esFoto(r.foto), canta = !todos && !!r.spotify, propio = llano(datos.de).split(/[^a-z0-9]+/).includes(llano(g.nombre || '-'));
   $('para').textContent = todos ? 'Para todos' : 'Para ' + (g.nombre || 'ti'); sobre.classList.toggle('con-foto', hay);
-  for (const k of ['que', 'mensaje']) { $(k).textContent = r[k] || ''; $(k).hidden = !r[k] }
+  $('que').textContent = r.que || ''; $('que').hidden = !r.que; $('mensaje').hidden = !r.mensaje;
+  $('mensaje').replaceChildren(...(r.mensaje || '').split(/\n\s*\n/).map(t => { const s = document.createElement('span'); s.textContent = t; return s })); // una línea en blanco separa párrafos
   $('firma').textContent = datos.de; $('firma').hidden = !datos.de || propio;
   $('ver-foto').hidden = !hay; $('ver-foto').classList.toggle('corte', hay && !!r.corte); f.style.objectPosition = r.corte || '';
   if (hay) { f.src = verFoto(r.foto); f.alt = r.alt || 'Foto del regalo' } else f.removeAttribute('src');
   $('spotify').hidden = $('nota-spotify').hidden = $('cancion').hidden = true;
-  const b = $('grande'), lado = hay && matchMedia('(min-width:760px) and (max-height:800px)').matches, w = Math.min(lado ? 968 : hay ? 616 : 480, innerWidth * .9); b.className = 'caja p' + g.papel % 8; b.style.setProperty('--w', w + 'px'); b.style.setProperty('--h', lado ? 4.4 : 4.7); b.innerHTML = PARTES; b.append(etiqueta(todos ? 'Todos' : g.nombre, w * .6, 27));
+  const b = $('grande'), lado = hay && matchMedia('(min-width:760px) and (max-height:1000px)').matches, w = Math.min(lado ? 1012 : hay ? 616 : 480, innerWidth * .9); b.className = 'caja p' + g.papel % 8; b.style.setProperty('--w', w + 'px'); b.style.setProperty('--h', lado ? 4.4 : 4.7); b.innerHTML = PARTES; b.append(etiqueta(todos ? 'Todos' : g.nombre, w * .6, 27));
   sobre.showModal(); sobre.scrollTop = 0;
   if (canta) { intentar(Spo.tocar); esperas.push(setTimeout(Spo.vigilar, 3500), setTimeout(Spo.rendirse, 10000)) }
   if (hay) b.style.setProperty('--w', Math.min(w, sobre.querySelector('.salida').offsetWidth * 1.1) + 'px');
